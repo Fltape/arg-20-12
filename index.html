@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<!-- ПОДРАЗДЕЛЕНИЕ 20,12/2 :: служебный путеводитель. Версия 20.12.26-3.
+     ПРИМЕЧАНИЕ ДЛЯ СВЯЗНОГО: ключ всегда спрятан в номере подразделения. -->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ПОДРАЗДЕЛЕНИЕ 20,12/2 — ПУТЕВОДИТЕЛЬ СОТРУДНИКА</title>
+<style>
+  :root{
+    --bg:#0a0c0a;
+    --panel:#0f1310;
+    --line:#1e2a1e;
+    --txt:#b9c9b4;
+    --dim:#5f7059;
+    --acc:#7dd36b;
+    --warn:#d8a638;
+    --red:#c9452f;
+    --mono:"Consolas","DejaVu Sans Mono","Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(ellipse at 50% -10%, #16200f 0%, transparent 60%),
+      var(--bg);
+    color:var(--txt);
+    font-family:var(--mono);
+    font-size:15px;
+    line-height:1.55;
+    padding:0 0 80px;
+    overflow-x:hidden;
+  }
+  /* CRT-эффект */
+  body::before{
+    content:"";
+    position:fixed;inset:0;pointer-events:none;z-index:900;
+    background:repeating-linear-gradient(
+      to bottom,
+      rgba(0,0,0,0) 0px,
+      rgba(0,0,0,0) 2px,
+      rgba(0,0,0,.22) 3px,
+      rgba(0,0,0,.22) 4px);
+    opacity:.55;
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:901;
+    background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.65) 100%);
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:0 18px;position:relative;z-index:5}
+
+  /* ВЕРХНЯЯ ПОЛОСА */
+  header{
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#0e140d,#0a0c0a);
+    position:sticky;top:0;z-index:50;
+  }
+  .hrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 0}
+  .brand{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+  .sigil{
+    width:30px;height:30px;flex:0 0 30px;border:1px solid var(--acc);
+    display:grid;place-items:center;color:var(--acc);font-size:16px;
+    box-shadow:0 0 12px rgba(125,211,107,.25), inset 0 0 12px rgba(125,211,107,.12);
+  }
+  .brand h1{font-size:14px;margin:0;letter-spacing:2px;font-weight:600}
+  .brand span{display:block;font-size:10px;color:var(--dim);letter-spacing:2px}
+  .status{display:flex;gap:8px;flex-wrap:wrap;font-size:10.5px;letter-spacing:1px}
+  .chip{border:1px solid var(--line);padding:3px 8px;color:var(--dim);background:#0c100c}
+  .chip b{color:var(--txt);font-weight:600}
+  .chip.alert{border-color:var(--red);color:var(--red);animation:pulse 1.6s infinite}
+  .chip.ok{border-color:var(--acc);color:var(--acc)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  /* БЕГУЩАЯ СТРОКА */
+  .ticker{
+    border-bottom:1px solid var(--line);background:#080a08;overflow:hidden;
+    white-space:nowrap;font-size:11.5px;color:var(--dim);padding:5px 0;
+  }
+  .ticker div{display:inline-block;padding-left:100%;animation:run 38s linear infinite}
+  @keyframes run{to{transform:translateX(-100%)}}
+  .ticker em{color:var(--warn);font-style:normal}
+
+  /* ЗАГОЛОВОК */
+  .hero{padding:38px 0 26px;border-bottom:1px solid var(--line)}
+  .hero .kicker{color:var(--dim);font-size:11px;letter-spacing:4px}
+  .hero h2{
+    font-size:30px;line-height:1.15;margin:10px 0 12px;letter-spacing:1px;
+    color:#e6f2e0;text-shadow:0 0 18px rgba(125,211,107,.18)
+  }
+  .hero p{color:var(--dim);max-width:70ch;margin:0 0 16px}
+  .stamp{
+    display:inline-block;border:2px solid var(--red);color:var(--red);
+    padding:6px 14px;font-size:12px;letter-spacing:3px;transform:rotate(-1.2deg);
+    opacity:.9;font-weight:700
+  }
+
+  /* СЕКЦИИ */
+  section{padding:30px 0;border-bottom:1px solid var(--line)}
+  .stitle{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+  .stitle .n{color:var(--acc);font-size:12px;letter-spacing:2px}
+  .stitle h3{margin:0;font-size:17px;letter-spacing:2px;color:#dcebd6}
+  .stitle .ln{flex:1;height:1px;background:var(--line)}
+
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+
+  .card{border:1px solid var(--line);background:var(--panel);padding:16px}
+  .card h4{margin:0 0 10px;font-size:13px;letter-spacing:2px;color:var(--acc)}
+  .card p{margin:0 0 8px;color:var(--txt);font-size:13.5px}
+  .card .meta{font-size:11px;color:var(--dim);letter-spacing:1px}
+  .card.danger{border-color:#3a1e18;background:#120d0c}
+  .card.danger h4{color:var(--red)}
+
+  .report{border:1px solid var(--line);background:var(--panel);padding:0;overflow:hidden}
+  .report .head{
+    display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    padding:10px 14px;border-bottom:1px dashed var(--line);background:#0c110b;
+    font-size:11.5px;letter-spacing:2px;color:var(--dim)
+  }
+  .report .head b{color:var(--acc);font-weight:600}
+  .report .body{padding:14px;font-size:13.5px}
+  .report .body ul{margin:0;padding-left:18px}
+  .report .body li{margin-bottom:7px}
+  .sign{
+    display:block;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);
+    font-size:11px;color:var(--dim);word-break:break-all;letter-spacing:.5px
+  }
+
+  ul.plain{margin:0;padding-left:18px;color:var(--txt);font-size:13.5px}
+  ul.plain li{margin-bottom:7px}
+  .red{color:var(--red)}
+  .amber{color:var(--warn)}
+  .green{color:var(--acc)}
+
+  /* РЕДАКТУРА / СКРЫТОЕ */
+  .redact{
+    background:#000;color:#000;cursor:pointer;user-select:none;padding:0 3px;
+    border-bottom:1px dashed #333;transition:color .25s,background .25s
+  }
+  .redact:hover{color:var(--dim);background:#0b0f0b}
+  .redact.open{background:transparent;color:var(--warn);border-bottom-color:var(--warn)}
+  .hint{font-size:11px;color:var(--dim);letter-spacing:1px;margin-top:8px}
+
+  /* ДЕШИФРАТОР */
+  .dec{border:1px solid var(--line);background:#0b0f0b;padding:16px}
+  .dec label{display:block;font-size:11px;letter-spacing:2px;color:var(--dim);margin:0 0 6px}
+  textarea,input[type=number]{
+    width:100%;background:#060806;border:1px solid var(--line);color:var(--acc);
+    font-family:var(--mono);font-size:13px;padding:10px;outline:none;resize:vertical
+  }
+  textarea:focus,input:focus{border-color:var(--acc)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:12px}
+  .row .fld{flex:1;min-width:180px}
+  .row .fld.k{max-width:130px;flex:0 0 130px}
+  button{
+    background:transparent;border:1px solid var(--acc);color:var(--acc);
+    font-family:var(--mono);font-size:12px;letter-spacing:2px;padding:10px 16px;
+    cursor:pointer;transition:.18s
+  }
+  button:hover{background:rgba(125,211,107,.12);box-shadow:0 0 14px rgba(125,211,107,.2)}
+  button.alt{border-color:var(--warn);color:var(--warn)}
+  button.alt:hover{background:rgba(216,166,56,.12);box-shadow:0 0 14px rgba(216,166,56,.2)}
+  .out{
+    margin-top:14px;border:1px solid var(--line);background:#060806;padding:12px;
+    font-size:13px;min-height:46px;white-space:pre-wrap;color:var(--txt)
+  }
+  .out .hit{color:var(--acc);font-weight:700}
+  .out .miss{color:var(--dim)}
+
+  /* РЕВЁЛ */
+  #breach{
+    position:fixed;inset:0;z-index:999;display:none;
+    background:rgba(6,3,3,.97);place-items:center;text-align:center;padding:20px
+  }
+  #breach.on{display:grid;animation:flic .35s}
+  @keyframes flic{0%{opacity:0}30%{opacity:1}40%{opacity:.35}60%{opacity:1}100%{opacity:1}}
+  #breach .msg{
+    font-size:clamp(26px,7vw,64px);letter-spacing:6px;font-weight:700;color:#e8f2e4;
+    position:relative;text-shadow:2px 0 var(--red), -2px 0 #2ea3a3
+  }
+  #breach .msg::before,#breach .msg::after{
+    content:attr(data-t);position:absolute;left:0;top:0;width:100%
+  }
+  #breach .msg::before{color:var(--red);animation:gl1 2.4s infinite steps(2)}
+  #breach .msg::after{color:#2ea3a3;animation:gl2 3.1s infinite steps(2)}
+  @keyframes gl1{0%,100%{transform:translate(0)}20%{transform:translate(-3px,1px)}40%{transform:translate(2px,-1px)}60%{transform:translate(-1px,0)}}
+  @keyframes gl2{0%,100%{transform:translate(0)}25%{transform:translate(3px,-1px)}55%{transform:translate(-2px,1px)}}
+  #breach .sub{margin-top:22px;color:var(--red);font-size:12px;letter-spacing:4px}
+  #breach .fine{margin-top:26px;color:var(--dim);font-size:11px;letter-spacing:2px}
+  #breach button{margin-top:24px;border-color:var(--dim);color:var(--dim)}
+
+  footer{padding:26px 0;color:var(--dim);font-size:11px;letter-spacing:1px}
+  .blink{animation:pulse 1.2s infinite}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hrow">
+    <div class="brand" id="brand" title="20,12/2">
+      <div class="sigil">◬</div>
+      <div>
+        <h1>ПОДРАЗДЕЛЕНИЕ 20,12/2</h1>
+        <span>ПУТЕВОДИТЕЛЬ СОТРУДНИКА · ОБНОВЛЕНО 31.12.26</span>
+      </div>
+    </div>
+    <div class="status">
+      <span class="chip">РЕЖИМ: <b class="green">УСИЛЕННЫЙ</b></span>
+      <span class="chip">ОБЪЕКТЫ В РОЗЫСКЕ: <b class="amber">2</b></span>
+      <span class="chip alert" id="threatChip">УРОВЕНЬ УГРОЗЫ: <b>МАКСИМАЛЬНЫЙ</b></span>
+    </div>
+  </div>
+  <div class="ticker"><div>
+    ◬ ВНЕДРЕНИЕ АГЕНТОВ В КРУГ ПОДОЗРЕВАЕМЫХ ПРОДОЛЖАЕТСЯ &nbsp;·&nbsp;
+    <em>ОБЪЕКТ Б: ЧИСЛО АНОМАЛИЙ РАСТЁТ</em> &nbsp;·&nbsp;
+    ТАБЕЛЬНОЕ ОРУЖИЕ ВЫДАНО ВСЕМУ ЛИЧНОМУ СОСТАВУ &nbsp;·&nbsp;
+    ОПЕРАЦИЯ 518.1 — ОЖИДАЕТСЯ ОТЧЁТ ОПЕРАТИВНИКА jenga+ &nbsp;·&nbsp;
+    ПОСЛЕДНЯЯ ФИКСАЦИЯ ДОКТОРА М: Г. ГРОЗНЫЙ, УЛ. А. ШЕРИПОВА &nbsp;·&nbsp;
+    <em>БУДЬТЕ БДИТЕЛЬНЫ</em> &nbsp;·&nbsp;
+  </div></div>
+</header>
+
+<div class="wrap">
+
+  <div class="hero">
+    <div class="kicker">СЛУЖЕБНОЕ ИЗДАНИЕ · НЕ ПОДЛЕЖИТ РАЗГЛАШЕНИЮ · ЭКЗ. №1</div>
+    <h2>ПАМЯТКА СОТРУДНИКУ ПОДРАЗДЕЛЕНИЯ 20,12/2</h2>
+    <p>Настоящий путеводитель введён в действие 20.12.26 с момента начала расследования.
+       Документ обязателен к изучению всем личным составом. Части настоящего издания
+       содержат повреждённые и зашифрованные фрагменты — восстановление допускается
+       только на разрешённых терминалах.</p>
+    <div class="stamp">ДЕЛО № 20,12/2 · ОСОБОЙ ВАЖНОСТИ</div>
+  </div>
+
+  <!-- 01 -->
+  <section>
+    <div class="stitle"><span class="n">01</span><h3>ОБЩИЕ ПОЛОЖЕНИЯ</h3><span class="ln"></span></div>
+    <div class="grid g3">
+      <div class="card">
+        <h4>РЕЖИМ РАБОТЫ</h4>
+        <p>Повышенная готовность объявлена 20.12.26 и не отменена.</p>
+        <p class="meta">ИСКЛЮЧЕНИЕ: 31.12.26 выходной для всех, кроме спецгруп.</p>
+      </div>
+      <div class="card">
+        <h4>ВООРУЖЕНИЕ</h4>
+        <p>Всем сотрудникам выдано табельное оружие. Ношение — постоянное.</p>
+        <p class="meta">ОСНОВАНИЕ: максимальный уровень угрозы.</p>
+      </div>
+      <div class="card">
+        <h4>МЕРА ПРЕДОСТОРОЖНОСТИ</h4>
+        <p>Не вступать в контакт с объектами наблюдения. Не доверять отчётам,
+           пришедшим из ненадлежащего источника.</p>
+        <p class="meta">ПРИ ЛЮБОМ СИГНАЛЕ — ДОКЛАД НЕМЕДЛЕННО.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section>
+    <div class="stitle"><span class="n">02</span><h3>ОБЪЕКТЫ НАБЛЮДЕНИЯ</h3><span class="ln"></span></div>
+    <div class="grid g2">
+
+      <div class="card danger">
+        <h4>ОБЪЕКТ «ДОКТОР М» — ГЛАВНЫЙ ПОДОЗРЕВАЕМЫЙ</h4>
+        <p>Статус: <span class="red blink">В РОЗЫСКЕ</span></p>
+        <p>Уровень угрозы: <span class="red">МАКСИМАЛЬНЫЙ</span></p>
+        <p>Род занятий: стоматолог. По имеющимся данным — студент.</p>
+        <p>Подлинные данные: <span class="amber">Магомед Мага</span></p>
+        <p class="meta">ПОСЛЕДНЯЯ ФИКСАЦИЯ: Г. ГРОЗНЫЙ, УЛ. А. ШЕРИПОВА, 29.12.26–30.12.26.</p>
+      </div>
+
+      <div class="card">
+        <h4>ОБЪЕКТ «МИСТЕР Q» — СВЯЗЬ ПОДТВЕРЖДЕНА</h4>
+        <p>Описание: оранжевая птица.</p>
+        <p>Идентифицирован как <span class="amber">«Мистер Киви»</span>.</p>
+        <p>Теория о связях Доктора М и мистера Q — <span class="green">ПОДТВЕРЖДЕНА</span> (27.12.26).</p>
+        <p class="meta">ПРЕДПОЛОЖИТЕЛЬНО ЛЮДИ МИСТЕРА Q ПЕРЕДАЛИ ГРУЗ ПО СХЕМЕ «ЧЁМОДАНЧИК».</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section>
+    <div class="stitle"><span class="n">03</span><h3>ХРОНОЛОГИЯ ОТЧЁТОВ</h3><span class="ln"></span></div>
+    <div class="grid">
+
+      <div class="report">
+        <div class="head"><span><b>20.12.26</b> · ОТЧЁТ №1 · НАЧАЛО РАССЛЕДОВАНИЯ</span><span>СТАТУС: ПРИНЯТ</span></div>
+        <div class="body">
+          <ul>
+            <li>Начало расследования, выявлены связи с неким мистером Q.</li>
+            <li>На объекте <b>Б</b> выявлено множество аномалий, внедрение агентов продолжается.</li>
+            <li>Все сотрудники переведены в режим повышенной готовности.</li>
+          </ul>
+          <span class="sign">КОНЕЦ ОТЧЁТА · Г. Д. ОР98ш04эД$#(3онр03 (дид)</span>
+        </div>
+      </div>
+
+      <div class="report">
+        <div class="head"><span><b>27.12.26</b> · ОТЧЁТ №2 · УСИЛЕННЫЙ РЕЖИМ</span><span>СТАТУС: ПРИНЯТ</span></div>
+        <div class="body">
+          <ul>
+            <li>Доктор М не был пойман. Продолжаем работу в усиленном режиме.</li>
+            <li>Теория о связях Доктора М и мистера Q подтверждена.</li>
+            <li>Продолжаем внедрение в круг общения подозреваемых.</li>
+            <li>Оперативник <b>jenga+</b> предоставит информацию об операции <b>518.1</b>
+                по возвращению с тыловой части региона.</li>
+          </ul>
+          <span class="sign">КОНЕЦ ОТЧЁТА · Г. Д. ОР98ш04эД$#(3онр03 (дид)</span>
+        </div>
+      </div>
+
+      <div class="report">
+        <div class="head"><span><b>31.12.26</b> · ОТЧЁТ №3 · ПЕРЕДАЧА ГРУЗА</span><span>СТАТУС: ПРИНЯТ ЧАСТИЧНО</span></div>
+        <div class="body">
+          <ul>
+            <li>С наступающим Новым годом. Всем сотрудникам, за исключением спецгруп, выдан выходной.</li>
+            <li>Доктор М замечен в Грозном; 29.12.26–30.12.26 находился на ул. А. Шерипова.</li>
+            <li>Передан чёрный чемоданчик с неизвестным содержимым. Проводится анализ
+                спектрограммы и термограммы.</li>
+            <li>Предположительно — люди мистера Q.</li>
+            <li>На данный момент оба объекта скрылись, ищем по горячим следам.</li>
+          </ul>
+          <div style="margin-top:12px;border-top:1px dashed #3a1e18;padding-top:10px">
+            <span class="meta red">НЕАВТОРИЗОВАННЫЙ ФРАГМЕНТ ПЕРЕХВАТА · ИСТОЧНИК НЕ УСТАНОВЛЕН</span><br>
+            <s class="redact" id="redact" title="[ДАННЫЕ УДАЛЕНЫ]">████ ██████████ ██████ ████ █████████</s>
+            <div id="intercept" style="display:none;margin-top:8px">
+              <span class="amber">ФРАГМЕНТ:</span>
+              <span id="cipherLine" style="word-break:break-all"></span>
+              <div class="hint">Ключ заключён в номере подразделения. Терминал расшифровки — раздел 05.</div>
+            </div>
+          </div>
+          <span class="sign">КОНЕЦ ОТЧЁТА · Г. Д. ОР98ш04эД$#(3онр03 (дид)</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section>
+    <div class="stitle"><span class="n">04</span><h3>ОПЕРАЦИИ И ЛИЧНЫЙ СОСТАВ</h3><span class="ln"></span></div>
+    <div class="grid g2">
+      <div class="card">
+        <h4>ОПЕРАЦИЯ 518.1</h4>
+        <p>Возвращение с тыловой части региона. Информацию предоставит оперативник
+           <b>jenga+</b>. Сроки не разглашаются.</p>
+        <p class="meta">СТАТУС: ОЖИДАЕТСЯ ОТЧЁТ.</p>
+      </div>
+      <div class="card">
+        <h4>ОБЪЕКТ Б</h4>
+        <p>Зафиксировано множество аномалий неустановленной природы. Непрерывное
+           внедрение агентов.</p>
+        <p class="meta">ТЕКУЩИЙ ПРИОРИТЕТ: <span class="amber">ВЫСОКИЙ</span>.</p>
+      </div>
+      <div class="card">
+        <h4>ГРУЗ «ЧЁМОДАНЧИК»</h4>
+        <p>Чёрный чемоданчик с неизвестным содержимым. Анализ спектрограммы и
+           термограммы — в работе.</p>
+        <p class="meta">РЕКОМЕНДОВАНО: НЕ ВСКРЫВАТЬ БЕЗ САНКЦИИ.</p>
+      </div>
+      <div class="card">
+        <h4>ГЕОГРАФИЯ</h4>
+        <p>Последний достоверный адрес: г. Грозный, ул. А. Шерипова.</p>
+        <p class="meta">ОБА ОБЪЕКТА СКРЫЛИСЬ. РОЗЫСК ПО ГОРЯЧИМ СЛЕДАМ.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section>
+    <div class="stitle"><span class="n">05</span><h3>ТЕРМИНАЛ РАСШИФРОВКИ (КЛЮЧ 1–32)</h3><span class="ln"></span></div>
+    <div class="dec">
+      <label>ЗАШИФРОВАННЫЙ ФРАГМЕНТ</label>
+      <textarea id="in" rows="3" placeholder="вставьте фрагмент перехвата..."></textarea>
+      <div class="row">
+        <div class="fld k">
+          <label>КЛЮЧ</label>
+          <input id="key" type="number" value="12" min="1" max="32">
+        </div>
+        <div class="fld" style="flex:0 0 auto">
+          <button id="go">РАСШИФРОВАТЬ</button>
+        </div>
+        <div class="fld" style="flex:0 0 auto">
+          <button class="alt" id="brute">БРУТФОРС (ВСЕ КЛЮЧИ)</button>
+        </div>
+      </div>
+      <label style="margin-top:16px">РЕЗУЛЬТАТ</label>
+      <div class="out" id="out"><span class="miss">// ожидание ввода</span></div>
+    </div>
+  </section>
+
+  <footer class="wrap">
+    ГОСУДАРСТВЕННОЕ ДОЗНАНИЕ · ПОДРАЗДЕЛЕНИЕ 20,12/2 · ДОКУМЕНТ СГОРИТ ПО ПРОЧТЕНИИ<br>
+    ОТЧЁТ ПОДПИСАН: Г. Д. ОР98ш04эД$#(3онр03 (дид)
+  </footer>
+</div>
+
+<!-- ОВЕРЛЕЙ ПРОРЫВА -->
+<div id="breach">
+  <div>
+    <div class="msg" id="breachMsg" data-t="ОН ЗДЕСЬ, ДУМАЙТЕ">ОН ЗДЕСЬ, ДУМАЙТЕ</div>
+    <div class="sub">КАНАЛ ВЗЛОМАН ИЗНУТРИ · ИСТОЧНИК НЕ УСТАНОВЛЕН</div>
+    <div class="fine">подразделение 20,12/2 · связь не восстановлена · не сообщайте об этом рапорте</div>
+    <button id="closeBreach">ЗАКРЫТЬ КАНАЛ</button>
+  </div>
+</div>
+
+<script>
+/* ===== Русский Цезарь ===== */
+const RUS = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя";
+const PLAIN = "ОН ЗДЕСЬ, ДУМАЙТЕ";
+const KEY = 12; /* ключ = 12 из "20,12/2" */
+
+function shift(str, k){
+  let r = "";
+  for (const ch of str){
+    const low = ch.toLowerCase();
+    const i = RUS.indexOf(low);
+    if (i === -1){ r += ch; continue; }
+    const j = (i + k % RUS.length + RUS.length) % RUS.length;
+    r += (ch === low) ? RUS[j] : RUS[j].toUpperCase();
+  }
+  return r;
+}
+function caesar(str, k){ return shift(str, -k); }        /* расшифровка */
+function encode(str, k){ return shift(str, k); }          /* шифрование  */
+
+/* Шифротекст, спрятанный на странице */
+const CIPHER = encode(PLAIN, KEY);
+
+/* ===== Вывод перехвата ===== */
+const cipherLine = document.getElementById("cipherLine");
+cipherLine.textContent = CIPHER;
+cipherLine.addEventListener("click", () => {           /* удобно: забрать фрагмент */
+  document.getElementById("in").value = CIPHER;
+  document.getElementById("in").focus();
+});
+
+/* раскрытие скрытого блока */
+const redact = document.getElementById("redact");
+redact.addEventListener("click", () => {
+  redact.classList.add("open");
+  redact.textContent = "[ФРАГМЕНТ ВОССТАНОВЛЕН]";
+  document.getElementById("intercept").style.display = "block";
+});
+
+/* ===== Дешифратор ===== */
+const out = document.getElementById("out");
+
+function checkMatch(text){
+  if (text.toUpperCase().includes("ОН ЗДЕСЬ")) breach();
+}
+
+function show(html, flip){
+  out.innerHTML = html;
+  if (flip) out.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+document.getElementById("go").addEventListener("click", () => {
+  const src = document.getElementById("in").value.trim();
+  if (!src){ show('<span class="miss">// введите фрагмент</span>', true); return; }
+  const k = parseInt(document.getElementById("key").value, 10) || 0;
+  const res = caesar(src, k);
+  const hit = res.toUpperCase().includes("ОН ЗДЕСЬ");
+  show(
+    '<span class="' + (hit ? 'hit' : 'miss') + '">[' + (hit ? 'ДОСТУП РАЗРЕШЁН' : 'НЕТ СОВПАДЕНИЙ') + ' · КЛЮЧ ' + k + ']</span>\n' + res,
+    true
+  );
+  checkMatch(res);
+});
+
+document.getElementById("brute").addEventListener("click", () => {
+  const src = document.getElementById("in").value.trim();
+  if (!src){ show('<span class="miss">// введите фрагмент</span>', true); return; }
+  let html = "";
+  let found = null;
+  for (let k = 1; k <= 32; k++){
+    const res = caesar(src, k);
+    const hit = res.toUpperCase().includes("ОН ЗДЕСЬ");
+    if (hit) found = res;
+    html += '<span class="' + (hit ? 'hit' : 'miss') + '">КЛЮЧ ' + String(k).padStart(2,"0") + ': ' + res + (hit ? '   <<< СОВПАДЕНИЕ' : '') + '</span>\n';
+  }
+  show(html, true);
+  if (found) breach();
+});
+
+/* ===== Прорыв ===== */
+let breached = false;
+function breach(){
+  if (breached) return;
+  breached = true;
+  document.getElementById("breach").classList.add("on");
+  const chip = document.getElementById("threatChip");
+  chip.className = "chip alert";
+  chip.innerHTML = "УРОВЕНЬ УГРОЗЫ: <b>ВЫ ВИДЕЛИ ЛИШНЕЕ</b>";
+}
+document.getElementById("closeBreach").addEventListener("click", () => {
+  document.getElementById("breach").classList.remove("on");
+});
+
+/* двойной клик по сигилу — намёк: подставить перехват */
+document.getElementById("brand").addEventListener("dblclick", () => {
+  document.getElementById("in").value = CIPHER;
+  document.getElementById("in").focus();
+});
+
+/* тихий след в консоли */
+console.log("%cОБЪЕКТ Б · 518.1 · ключ в номере подразделения", "color:#7dd36b");
+</script>
+</body>
+</html>
