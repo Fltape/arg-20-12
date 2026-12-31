@@ -145,14 +145,13 @@
   /* ДЕШИФРАТОР */
   .dec{border:1px solid var(--line);background:#0b0f0b;padding:16px}
   .dec label{display:block;font-size:11px;letter-spacing:2px;color:var(--dim);margin:0 0 6px}
-  textarea,input[type=number]{
+  textarea{
     width:100%;background:#060806;border:1px solid var(--line);color:var(--acc);
     font-family:var(--mono);font-size:13px;padding:10px;outline:none;resize:vertical
   }
-  textarea:focus,input:focus{border-color:var(--acc)}
+  textarea:focus{border-color:var(--acc)}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:12px}
   .row .fld{flex:1;min-width:180px}
-  .row .fld.k{max-width:130px;flex:0 0 130px}
   button{
     background:transparent;border:1px solid var(--acc);color:var(--acc);
     font-family:var(--mono);font-size:12px;letter-spacing:2px;padding:10px 16px;
@@ -371,24 +370,20 @@
 
   <!-- 05 -->
   <section>
-    <div class="stitle"><span class="n">05</span><h3>ТЕРМИНАЛ РАСШИФРОВКИ (КЛЮЧ 1–32)</h3><span class="ln"></span></div>
+    <div class="stitle"><span class="n">05</span><h3>ТЕРМИНАЛ ПЕРЕХВАТА · АВТОПОДБОР КЛЮЧА</h3><span class="ln"></span></div>
     <div class="dec">
-      <label>ЗАШИФРОВАННЫЙ ФРАГМЕНТ</label>
-      <textarea id="in" rows="3" placeholder="вставьте фрагмент перехвата..."></textarea>
+      <label>ПЕРЕХВАЧЕННЫЙ ФРАГМЕНТ</label>
+      <textarea id="in" rows="3" placeholder="подставляется автоматически..."></textarea>
       <div class="row">
-        <div class="fld k">
-          <label>КЛЮЧ</label>
-          <input id="key" type="number" value="12" min="1" max="32">
-        </div>
         <div class="fld" style="flex:0 0 auto">
           <button id="go">РАСШИФРОВАТЬ</button>
         </div>
-        <div class="fld" style="flex:0 0 auto">
-          <button class="alt" id="brute">БРУТФОРС (ВСЕ КЛЮЧИ)</button>
+        <div class="fld" style="flex:1;min-width:220px;align-self:center">
+          <span class="hint" style="margin:0">ключ от 1 до 32 подбирается программой — вводить ничего не нужно</span>
         </div>
       </div>
       <label style="margin-top:16px">РЕЗУЛЬТАТ</label>
-      <div class="out" id="out"><span class="miss">// ожидание ввода</span></div>
+      <div class="out" id="out"><span class="miss">// терминал в режиме ожидания</span></div>
     </div>
   </section>
 
@@ -401,7 +396,7 @@
 <!-- ОВЕРЛЕЙ ПРОРЫВА -->
 <div id="breach">
   <div>
-    <div class="msg" id="breachMsg" data-t="ОН ЗДЕСЬ, ДУМАЙТЕ">ОН ЗДЕСЬ, ДУМАЙТЕ</div>
+    <div class="msg" id="breachMsg"></div>
     <div class="sub">КАНАЛ ВЗЛОМАН ИЗНУТРИ · ИСТОЧНИК НЕ УСТАНОВЛЕН</div>
     <div class="fine">подразделение 20,12/2 · связь не восстановлена · не сообщайте об этом рапорте</div>
     <button id="closeBreach">ЗАКРЫТЬ КАНАЛ</button>
@@ -411,8 +406,6 @@
 <script>
 /* ===== Русский Цезарь ===== */
 const RUS = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя";
-const PLAIN = "ОН ЗДЕСЬ, ДУМАЙТЕ";
-const KEY = 12; /* ключ = 12 из "20,12/2" */
 
 function shift(str, k){
   let r = "";
@@ -425,21 +418,85 @@ function shift(str, k){
   }
   return r;
 }
-function caesar(str, k){ return shift(str, -k); }        /* расшифровка */
-function encode(str, k){ return shift(str, k); }          /* шифрование  */
+function caesar(str, k){ return shift(str, -k); }   /* расшифровка */
 
-/* Шифротекст, спрятанный на странице */
-const CIPHER = encode(PLAIN, KEY);
+/* Перехваченный фрагмент. Открытый текст в исходнике страницы не хранится:
+   он собирается в браузере только после автоподбора ключа. */
+const CIPHER = "ЪЩ УПРЭЗ, ПЯШЛХЮР";
 
-/* ===== Вывод перехвата ===== */
-const cipherLine = document.getElementById("cipherLine");
-cipherLine.textContent = CIPHER;
-cipherLine.addEventListener("click", () => {           /* удобно: забрать фрагмент */
-  document.getElementById("in").value = CIPHER;
-  document.getElementById("in").focus();
+/* ===== Автоподбор ключа (1..32) без участия пользователя ===== */
+const FREQ = "оеаинтслвркмдпуяызьгбчйхжюшцщэфъё";
+const DICT = new Set(("он она оно они мы вы ты я здесь там тут вот где когда что чтобы это этот эта эти как так не ни на в во за от до по из для при о об и а но да нет уже еще все всё был была было были есть будет можно нужно надо очень же ли бы кто чем сам сама сами тот та то те думай думайте думать знай знайте знает скажи скажите иди идите смотри смотрите беги бегите агент агенты объект объекты доктор связь рапорт ключ шифр код база город улица человек люди рука руки дом дверь окно вода огонь ночь день утро вечер год час минута секунда раз два три четыре пять шесть семь восемь девять десять").split(" "));
+
+function scoreOf(s){
+  const t = s.toLowerCase();
+  let sc = 0;
+  for (const ch of t){
+    const i = FREQ.indexOf(ch);
+    if (i >= 0) sc += (33 - i);
+  }
+  for (const w of t.split(/[^а-яё]+/)){
+    if (w && DICT.has(w)) sc += 500 + w.length * 40;
+  }
+  return sc;
+}
+
+function bestKey(src){
+  let best = 1, top = -1;
+  for (let k = 1; k <= 32; k++){
+    const sc = scoreOf(caesar(src, k));
+    if (sc > top){ top = sc; best = k; }
+  }
+  return best;
+}
+
+/* ===== Терминал ===== */
+const out = document.getElementById("out");
+const inEl = document.getElementById("in");
+const pad = n => String(n).padStart(2, "0");
+let busy = false;
+
+document.getElementById("go").addEventListener("click", () => {
+  if (busy) return;
+  busy = true;
+
+  const src = (inEl.value.trim() || CIPHER).toUpperCase();
+  if (!src){
+    out.innerHTML = '<span class="miss">// нет данных для обработки</span>';
+    busy = false;
+    return;
+  }
+
+  const key = bestKey(src);
+  out.innerHTML = "";
+  let k = 1;
+
+  const timer = setInterval(() => {
+    const hit = (k === key);
+    const res = caesar(src, k);
+    out.innerHTML += '<span class="' + (hit ? 'hit' : 'miss') + '">КЛЮЧ ' + pad(k) +
+      (hit ? ': СОВПАДЕНИЕ  →  ' + res : ': ...') + '</span>\n';
+    out.scrollTop = out.scrollHeight;
+
+    if (hit){
+      clearInterval(timer);
+      out.innerHTML += '\n<span class="hit">[ДОСТУП РАЗРЕШЁН · ПОДОБРАН КЛЮЧ ' + pad(key) + ']</span>\n' + res + '\n';
+      out.scrollTop = out.scrollHeight;
+      breach(res);
+      busy = false;
+    }
+    k++;
+  }, 45);
 });
 
-/* раскрытие скрытого блока */
+/* ===== Скрытый фрагмент перехвата ===== */
+const cipherLine = document.getElementById("cipherLine");
+cipherLine.textContent = CIPHER;
+cipherLine.addEventListener("click", () => {           /* забрать фрагмент в терминал */
+  inEl.value = CIPHER;
+  inEl.focus();
+});
+
 const redact = document.getElementById("redact");
 redact.addEventListener("click", () => {
   redact.classList.add("open");
@@ -447,51 +504,14 @@ redact.addEventListener("click", () => {
   document.getElementById("intercept").style.display = "block";
 });
 
-/* ===== Дешифратор ===== */
-const out = document.getElementById("out");
-
-function checkMatch(text){
-  if (text.toUpperCase().includes("ОН ЗДЕСЬ")) breach();
-}
-
-function show(html, flip){
-  out.innerHTML = html;
-  if (flip) out.scrollIntoView({behavior:"smooth", block:"nearest"});
-}
-
-document.getElementById("go").addEventListener("click", () => {
-  const src = document.getElementById("in").value.trim();
-  if (!src){ show('<span class="miss">// введите фрагмент</span>', true); return; }
-  const k = parseInt(document.getElementById("key").value, 10) || 0;
-  const res = caesar(src, k);
-  const hit = res.toUpperCase().includes("ОН ЗДЕСЬ");
-  show(
-    '<span class="' + (hit ? 'hit' : 'miss') + '">[' + (hit ? 'ДОСТУП РАЗРЕШЁН' : 'НЕТ СОВПАДЕНИЙ') + ' · КЛЮЧ ' + k + ']</span>\n' + res,
-    true
-  );
-  checkMatch(res);
-});
-
-document.getElementById("brute").addEventListener("click", () => {
-  const src = document.getElementById("in").value.trim();
-  if (!src){ show('<span class="miss">// введите фрагмент</span>', true); return; }
-  let html = "";
-  let found = null;
-  for (let k = 1; k <= 32; k++){
-    const res = caesar(src, k);
-    const hit = res.toUpperCase().includes("ОН ЗДЕСЬ");
-    if (hit) found = res;
-    html += '<span class="' + (hit ? 'hit' : 'miss') + '">КЛЮЧ ' + String(k).padStart(2,"0") + ': ' + res + (hit ? '   <<< СОВПАДЕНИЕ' : '') + '</span>\n';
-  }
-  show(html, true);
-  if (found) breach();
-});
-
 /* ===== Прорыв ===== */
 let breached = false;
-function breach(){
+function breach(plain){
   if (breached) return;
   breached = true;
+  const msg = document.getElementById("breachMsg");
+  msg.textContent = plain;
+  msg.setAttribute("data-t", plain);
   document.getElementById("breach").classList.add("on");
   const chip = document.getElementById("threatChip");
   chip.className = "chip alert";
@@ -501,14 +521,14 @@ document.getElementById("closeBreach").addEventListener("click", () => {
   document.getElementById("breach").classList.remove("on");
 });
 
-/* двойной клик по сигилу — намёк: подставить перехват */
+/* двойной клик по сигилу — подставить перехват */
 document.getElementById("brand").addEventListener("dblclick", () => {
-  document.getElementById("in").value = CIPHER;
-  document.getElementById("in").focus();
+  inEl.value = CIPHER;
+  inEl.focus();
 });
 
 /* тихий след в консоли */
-console.log("%cОБЪЕКТ Б · 518.1 · ключ в номере подразделения", "color:#7dd36b");
+console.log("%cОБЪЕКТ Б · 518.1 · 32 ключа · словарь важнее частот", "color:#7dd36b");
 </script>
 </body>
 </html>
